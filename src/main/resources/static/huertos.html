@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Huertos - Huertos</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <!-- Estilos personalizados -->
+  <style>
+    body {
+      background-color: #f4f4f4;
+      font-family: Arial, sans-serif;
+    }
+    .navbar-brand, .nav-link {
+      color: #6b8e23 !important;
+    }
+    .navbar-brand:hover, .nav-link:hover {
+      color: #556b2f !important;
+    }
+    .container {
+      max-width: 1200px;
+      margin-top: 2rem;
+    }
+    .section {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+    .section h2 {
+      color: #6b8e23;
+      margin-bottom: 1.5rem;
+    }
+    .table th {
+      background-color: #6b8e23;
+      color: white;
+    }
+    .btn-primary {
+      background-color: #6b8e23;
+      border-color: #6b8e23;
+    }
+    .btn-primary:hover {
+      background-color: #556b2f;
+      border-color: #556b2f;
+    }
+    .form-select-sm {
+      border-color: #6b8e23;
+    }
+    .form-select-sm:focus {
+      border-color: #556b2f;
+      box-shadow: 0 0 0 0.2rem rgba(85, 107, 47, 0.25);
+    }
+    .alert-dismissible.alert-success {
+      background-color: #d4edda;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .alert-dismissible.alert-danger {
+      background-color: #f8d7da;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+<!-- Menú de navegación -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/index.html">Gestor de Huertos</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link active" href="/huertos.html">Huertos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/semillas.html">Semillas</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenido principal -->
+<div class="container">
+  <!-- Sección: Crear/Modificar Huerto -->
+  <div class="section">
+    <h2>Crear o Modificar Huerto</h2>
+    <form id="huertoForm">
+      <input type="hidden" id="huertoId">
+      <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre del Huerto</label>
+        <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Huerto de Verano" required>
+      </div>
+      <div class="mb-3">
+        <label for="ubicacion" class="form-label">Ubicación</label>
+        <input type="text" class="form-control" id="ubicacion" name="ubicacion" placeholder="Ej. Patio trasero" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submitButton">Crear Huerto</button>
+      <button type="button" class="btn btn-secondary" id="cancelEditButton" style="display: none;" onclick="resetForm()">Cancelar</button>
+    </form>
+  </div>
+
+  <!-- Sección: Lista de Huertos -->
+  <div class="section">
+    <h2>Tus Huertos</h2>
+    <table class="table table-striped">
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Ubicación</th>
+        <th>Acciones</th>
+      </tr>
+      </thead>
+      <tbody id="huertosTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Sección: Gestionar Bancales -->
+  <div class="section" id="bancalesSection" style="display: none;">
+    <h2>Bancales de <span id="selectedHuertoNombre"></span></h2>
+    <form id="bancalForm">
+      <input type="hidden" id="selectedHuertoId">
+      <div class="mb-3">
+        <label for="bancalNombre" class="form-label">Nombre del Bancal</label>
+        <input type="text" class="form-control" id="bancalNombre" name="bancalNombre" placeholder="Ej. Bancal Norte" required>
+      </div>
+      <div class="mb-3">
+        <label for="dimensiones" class="form-label">Dimensiones</label>
+        <input type="text" class="form-control" id="dimensiones" name="dimensiones" placeholder="Ej. 50x100" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Añadir Bancal</button>
+    </form>
+    <table class="table table-striped mt-4">
+      <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Dimensiones</th>
+        <th>Semilla</th>
+        <th>Acciones</th>
+      </tr>
+      </thead>
+      <tbody id="bancalesTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+<script>
+  const API_BASE_URL = 'http://localhost:8080/api';
+
+  // Cargar huertos al iniciar
+  document.addEventListener('DOMContentLoaded', () => {
+    loadHuertos();
+  });
+
+  // Cargar lista de huertos
+  function loadHuertos() {
+    fetch(`${API_BASE_URL}/huertos`)
+            .then(response => response.json())
+            .then(data => {
+              const tableBody = document.getElementById('huertosTableBody');
+              tableBody.innerHTML = '';
+              data.forEach(huerto => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+              <td>${huerto.id}</td>
+              <td>${huerto.nombre}</td>
+              <td>${huerto.ubicacion}</td>
+              <td>
+                <button class="btn btn-sm btn-primary" onclick="editHuerto(${huerto.id})">Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteHuerto(${huerto.id})">Eliminar</button>
+                <button class="btn btn-sm btn-info" onclick="manageBancales(${huerto.id}, '${huerto.nombre}')">Bancales</button>
+              </td>
+            `;
+                tableBody.appendChild(row);
+              });
+            })
+            .catch(error => {
+              console.error('Error al cargar huertos:', error);
+              showError('No se pudieron cargar los huertos.');
+            });
+  }
+
+  // Crear o modificar un huerto
+  document.getElementById('huertoForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const id = document.getElementById('huertoId').value;
+    const nombre = document.getElementById('nombre').value.trim();
+    const ubicacion = document.getElementById('ubicacion').value.trim();
+
+    if (!nombre || !ubicacion) {
+      showError('Por favor, completa todos los campos.');
+      return;
+    }
+
+    const huertoData = { nombre, ubicacion };
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `${API_BASE_URL}/huertos/${id}` : `${API_BASE_URL}/huertos`;
+
+    fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(huertoData)
+    })
+            .then(response => {
+              if (!response.ok) {
+                return response.text().then(text => {
+                  throw new Error(`Error ${response.status}: ${text || 'No se pudo guardar el huerto'}`);
+                });
+              }
+              return response.json();
+            })
+            .then(() => {
+              resetForm();
+              loadHuertos();
+              showError(id ? 'Huerto modificado exitosamente.' : 'Huerto creado exitosamente.', 'success');
+            })
+            .catch(error => {
+              console.error('Error al guardar huerto:', error);
+              showError(error.message);
+            });
+  });
+
+  // Editar un huerto
+  function editHuerto(id) {
+    fetch(`${API_BASE_URL}/huertos/${id}`)
+            .then(response => response.json())
+            .then(huerto => {
+              document.getElementById('huertoId').value = huerto.id;
+              document.getElementById('nombre').value = huerto.nombre;
+              document.getElementById('ubicacion').value = huerto.ubicacion;
+              document.getElementById('submitButton').textContent = 'Modificar Huerto';
+              document.getElementById('cancelEditButton').style.display = 'inline-block';
+            })
+            .catch(error => {
+              console.error('Error al cargar huerto:', error);
+              showError('No se pudo cargar el huerto.');
+            });
+  }
+
+  // Resetear formulario
+  function resetForm() {
+    document.getElementById('huertoForm').reset();
+    document.getElementById('huertoId').value = '';
+    document.getElementById('submitButton').textContent = 'Crear Huerto';
+    document.getElementById('cancelEditButton').style.display = 'none';
+    document.getElementById('bancalesSection').style.display = 'none';
+  }
+
+  // Eliminar un huerto
+  function deleteHuerto(id) {
+    if (confirm('¿Estás seguro de que deseas eliminar este huerto?')) {
+      fetch(`${API_BASE_URL}/huertos/${id}`, {
+        method: 'DELETE'
+      })
+              .then(response => {
+                if (!response.ok) throw new Error('Error al eliminar el huerto');
+                loadHuertos();
+                resetForm();
+                showError('Huerto eliminado exitosamente.', 'success');
+              })
+              .catch(error => {
+                console.error('Error al eliminar huerto:', error);
+                showError('No se pudo eliminar el huerto.');
+              });
+    }
+  }
+
+  // Gestionar bancales
+  function manageBancales(huertoId, huertoNombre) {
+    document.getElementById('selectedHuertoId').value = huertoId;
+    document.getElementById('selectedHuertoNombre').textContent = huertoNombre;
+    document.getElementById('bancalesSection').style.display = 'block';
+    loadBancales(huertoId);
+  }
+
+  // Cargar lista de bancales
+  async function loadBancales(huertoId) {
+    try {
+      // Cargar bancales
+      const bancalResponse = await fetch(`${API_BASE_URL}/huertos/${huertoId}/bancales`);
+      if (!bancalResponse.ok) throw new Error('Error al cargar los bancales');
+      const bancales = await bancalResponse.json();
+
+      // Cargar semillas
+      const semillaResponse = await fetch(`${API_BASE_URL}/semillas`);
+      if (!semillaResponse.ok) throw new Error('Error al cargar las semillas');
+      const semillas = await semillaResponse.json();
+
+      const tableBody = document.getElementById('bancalesTableBody');
+      tableBody.innerHTML = '';
+      bancales.forEach(bancal => {
+        const row = document.createElement('tr');
+        // Buscar la semilla asignada, si existe
+        const semillaAsignada = bancal.semillaId ? semillas.find(semilla => semilla.id === bancal.semillaId) : null;
+        row.innerHTML = `
+          <td>${bancal.nombre}</td>
+          <td>${bancal.dimensiones}</td>
+          <td>${semillaAsignada ? `${semillaAsignada.nombre}${semillaAsignada.variedad ? ` (${semillaAsignada.variedad})` : ''}` : 'Sin semilla'}</td>
+          <td>
+            <button class="btn btn-sm btn-danger" onclick="deleteBancal(${bancal.id}, '${bancal.nombre}')">Eliminar</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    } catch (error) {
+      console.error('Error al cargar bancales:', error);
+      showError('No se pudieron cargar los bancales.');
+    }
+  }
+
+  // Añadir un bancal
+  document.getElementById('bancalForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const huertoId = document.getElementById('selectedHuertoId').value;
+    const nombre = document.getElementById('bancalNombre').value.trim();
+    const dimensiones = document.getElementById('dimensiones').value.trim();
+
+    if (!nombre || !dimensiones || !huertoId) {
+      showError('Por favor, completa todos los campos del huerto.');
+      return;
+    }
+
+    const bancalData = { nombre, dimensiones };
+
+    fetch(`${API_BASE_URL}/huertos/${huertoId}/bancales`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bancalData)
+    })
+            .then(response => {
+              if (!response.ok) {
+                return response.text().then(text => {
+                  throw new Error(`Error ${response.status}: ${text || 'No se pudo crear el bancal'}`);
+                });
+              }
+              return response.json();
+            })
+            .then(() => {
+              document.getElementById('bancalForm').reset();
+              loadBancales(huertoId);
+              showError('Bancal creado exitosamente.', 'success');
+            })
+            .catch(error => {
+              console.error('Error al crear bancal:', error);
+              showError(error.message);
+            });
+  });
+
+  // Eliminar un bancal
+  function deleteBancal(id, nombre) {
+    if (confirm(`¿Estás seguro de que deseas eliminar el bancal "${nombre}"?`)) {
+      fetch(`${API_BASE_URL}/bancales/${id}`, {
+        method: 'DELETE'
+      })
+              .then(response => {
+                if (!response.ok) throw new Error('Error al eliminar el bancal');
+                const huertoId = document.getElementById('selectedHuertoId').value;
+                loadBancales(huertoId);
+                showError('Bancal eliminado exitosamente.', 'success');
+              })
+              .catch(error => {
+                console.error('Error al eliminar bancal:', error);
+                showError('No se pudo eliminar el bancal.');
+              });
+    }
+  }
+
+  // Añadir semilla a un bancal y registrar en RegistroCultivo
+  async function assignSemilla(bancalId, semillaId) {
+    try {
+      const url = semillaId === ''
+              ? `${API_BASE_URL}/bancales/${bancalId}/semilla/0`
+              : `${API_BASE_URL}/bancales/${bancalId}/semilla/${semillaId}`;
+      const response = await fetch(url, {
+        method: 'PUT'
+      });
+      if (response.ok) {
+        const huertoId = document.getElementById('selectedHuertoId').value;
+        loadBancales(huertoId);
+        showError(semillaId === '' ? 'Semilla desasignada y registro de cultivo eliminado.' : 'Semilla asignada y registro de cultivo actualizado.', 'success');
+      } else {
+        showError('Error al asignar/desasignar la semilla.');
+      }
+    } catch (error) {
+      console.error('Error al asignar/desasignar semilla:', error);
+      showError('Error al asignar/desasignar la semilla.');
+    }
+  }
+  // Eliminar semilla asignada a un bancal
+  async function removeSemillaFromBancal(bancalId, semillaId, bancalNombre) {
+    if (confirm(`¿Estás seguro de que deseas eliminar la semilla asignada al bancal "${bancalNombre}"?`)) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/bancales/0/semilla/${semillaId}`, {
+          method: 'PUT'
+        });
+        if (response.ok) {
+          const huertoId = document.getElementById('selectedHuertoId').value;
+          loadBancales(huertoId);
+          showError('Semilla eliminada del bancal exitosamente.', 'success');
+        } else {
+          const errorText = await response.text();
+          throw new Error(`Error al eliminar la semilla: ${errorText}`);
+        }
+      } catch (error) {
+        console.error('Error al eliminar semilla del bancal:', error);
+        showError(error.message);
+      }
+    }
+  }
+
+  // Mostrar notificaciones
+  function showError(message, type = 'danger') {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.role = 'alert';
+    alertDiv.innerHTML = `
+      ${message}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    document.querySelector('.container').prepend(alertDiv);
+    setTimeout(() => alertDiv.remove(), 5000);
+  }
+</script>
+</body>
+</html>
